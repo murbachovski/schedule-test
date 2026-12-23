@@ -1,0 +1,32 @@
+name: 이어달리기 테스트
+
+on:
+  push:
+    paths: [".github/workflows/loop.yml"]
+  workflow_dispatch:
+    inputs:
+      left:
+        description: "남은 실행 횟수"
+        default: "3"
+
+permissions:
+  actions: write   # 다음 실행을 부를 때 필요
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LEFT: ${{ inputs.left || '3' }}
+    steps:
+      - name: 수집 자리
+        run: |
+          echo "실행 방식: ${{ github.event_name }}, 남은 횟수: $LEFT"
+          date -u
+      - name: 1분 뒤 다음 실행 부르기
+        run: |
+          if [ "$LEFT" -gt 1 ]; then
+            sleep 60
+            gh workflow run loop.yml -R "$GITHUB_REPOSITORY" --ref main -f left=$((LEFT - 1))
+          fi
