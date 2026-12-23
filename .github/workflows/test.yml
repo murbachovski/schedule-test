@@ -1,0 +1,19 @@
+name: schedule 테스트
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # 수강생과 같은 시각
+    - cron: "*/5 * * * *"          # GitHub 최소 간격
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "실행 방식: ${{ github.event_name }}"
+          echo "cron: ${{ github.event.schedule }}"
+          echo "실제 시각(UTC): $(date -u)"
